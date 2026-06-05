@@ -4,7 +4,7 @@ import { PersonalDetailsPage } from '../pages/personalDetailsPage';
 import { AddressPage } from '../pages/addressPage';
 import { loanInputData, validUserData, timeAtAddressOptions, propertyStatusOptions } from '../testData/testData';
 
-export async function navigateToHomePage(page) {
+export const navigateToHomePage = async (page) => {
   const homePage = new HomePage(page);
   await homePage.goto();
   await homePage.setLoanAmount(loanInputData.loanAmount);
@@ -13,14 +13,14 @@ export async function navigateToHomePage(page) {
   return homePage;
 }
 
-export async function navigateToMinimumChecksPage(page) {
+export const navigateToMinimumChecksPage = async (page) => {
   const homePage = await navigateToHomePage(page);
   await homePage.selectCheckLoanEligibility();
   const minimumChecksPage = new MinimumChecksPage(page);
   return minimumChecksPage;
 }
 
-export async function navigateToPersonalDetailsPage(page) {
+export const navigateToPersonalDetailsPage = async (page) => {
   const minimumChecksPage = await navigateToMinimumChecksPage(page);
   await minimumChecksPage.selectAllConfirmationCheckboxes();
   await minimumChecksPage.continueToNextPage();
@@ -28,7 +28,7 @@ export async function navigateToPersonalDetailsPage(page) {
   return personalDetailsPage;
 }
 
-export async function navigateToAddressPage(page) {
+export const navigateToAddressPage = async (page) => {
   const personalDetailsPage = await navigateToPersonalDetailsPage(page);
   await personalDetailsPage.selectTitle(validUserData.title);
   await personalDetailsPage.fillFirstName(validUserData.firstName);

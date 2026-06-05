@@ -2,6 +2,7 @@ import { HomePage } from '../pages/homePage';
 import { MinimumChecksPage } from '../pages/minimumChecksPage';
 import { PersonalDetailsPage } from '../pages/personalDetailsPage';
 import { AddressPage } from '../pages/addressPage';
+import { IncomeAndWorkPage } from '../pages/incomeAndWorkPage';
 import { loanInputData, validUserData, timeAtAddressOptions, propertyStatusOptions } from '../testData/testData';
 
 export const navigateToHomePage = async (page) => {
@@ -40,4 +41,15 @@ export const navigateToAddressPage = async (page) => {
   await personalDetailsPage.continueToNextPage();
   const addressPage = new AddressPage(page);
   return addressPage;
+}
+
+export const navigateToIncomeAndWorkPage = async (page) => {
+  const addressPage = await navigateToAddressPage(page);
+  await addressPage.fillAddress(validUserData.address.fullAddress);
+  await addressPage.selectAddress(validUserData.address.fullAddress);
+  await addressPage.selectTimeAtAddress(timeAtAddressOptions[0]);
+  await addressPage.selectPropertyStatus(propertyStatusOptions[0]);
+  await addressPage.continueToNextPage();
+  const incomeAndWorkPage = new IncomeAndWorkPage(page);
+  return incomeAndWorkPage;
 }

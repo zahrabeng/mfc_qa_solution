@@ -26,7 +26,8 @@ export class HomePage {
 
   async goto() {
     await this.page.goto('/');
-    await this.acceptCookies();
+    await this.acceptCookiesButton.waitFor({ state: 'visible', timeout: 60000 });
+    await this.acceptCookiesButton.click();
   }
 
   async acceptCookies() {
@@ -68,7 +69,15 @@ export class HomePage {
     await this.specificDayRepaymentFrequencyOption.click();
   }
 
+  async selectFourWeeklyFrequencyWithoutDate() {
+    await this.fourWeeklyRepaymentFrequencyOption.click();
+  }
+
   async assertTheRepaymentFrequencyErrorIsVisible() {
     await expect(this.repaymentFrequencyError).toBeVisible();
+  }
+
+  async assertCheckLoanEligibilityButtonIsDisabled() {
+    await expect(this.checkLoanEligibilityButton).toBeDisabled();
   }
 }

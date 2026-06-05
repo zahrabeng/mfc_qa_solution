@@ -10,6 +10,7 @@ export default defineConfig({
     actionTimeout: 10000,
     screenshot: 'only-on-failure',
     video: 'on-first-retry',
+    slowMo: 50000, //for presentation purposes
   },
   projects: [
     {

@@ -210,8 +210,7 @@ test.describe('Address page', () => {
 
   test('Should display an error when time at address is not provided', async ({ page }) => {
     const addressPage = await navigateToAddressPage(page);
-    await addressPage.fillAddress(validUserData.address.fullAddress);
-    await addressPage.selectAddress(validUserData.address.fullAddress);
+    await addressPage.fillAndSelectAddress(validUserData.address.fullAddress, validUserData.address);
     await addressPage.selectPropertyStatus(propertyStatusOptions[0]);
     await addressPage.continueToNextPage();
     await addressPage.assertTheFieldRequiredErrorMessageIsVisible();
@@ -220,8 +219,7 @@ test.describe('Address page', () => {
 
   test('Should display an error when property status is not provided', async ({ page }) => {
     const addressPage = await navigateToAddressPage(page);
-    await addressPage.fillAddress(validUserData.address.fullAddress);
-    await addressPage.selectAddress(validUserData.address.fullAddress);
+    await addressPage.fillAndSelectAddress(validUserData.address.fullAddress, validUserData.address);
     await addressPage.selectTimeAtAddress(timeAtAddressOptions[0]);
     await addressPage.continueToNextPage();
     await addressPage.assertTheFieldRequiredErrorMessageIsVisible();
@@ -230,7 +228,7 @@ test.describe('Address page', () => {
 
   test('Should display an error when a search term is entered but no address is selected', async ({ page }) => {
     const addressPage = await navigateToAddressPage(page);
-    await addressPage.fillAddress(unselectedAddressSearch);
+    await addressPage.fillAddress(unselectedAddressSearch, { waitForSuggestion: false });
     await addressPage.selectTimeAtAddress(timeAtAddressOptions[0]);
     await addressPage.selectPropertyStatus(propertyStatusOptions[0]);
     await addressPage.continueToNextPage();

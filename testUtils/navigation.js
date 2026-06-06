@@ -45,11 +45,11 @@ export const navigateToAddressPage = async (page) => {
 
 export const navigateToIncomeAndWorkPage = async (page) => {
   const addressPage = await navigateToAddressPage(page);
-  await addressPage.fillAddress(validUserData.address.fullAddress);
-  await addressPage.selectAddress(validUserData.address.fullAddress);
+  await addressPage.fillAndSelectAddress(validUserData.address.fullAddress, validUserData.address);
   await addressPage.selectTimeAtAddress(timeAtAddressOptions[0]);
   await addressPage.selectPropertyStatus(propertyStatusOptions[0]);
   await addressPage.continueToNextPage();
+  await page.waitForURL(/income/);
   const incomeAndWorkPage = new IncomeAndWorkPage(page);
   return incomeAndWorkPage;
 }

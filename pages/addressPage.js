@@ -25,12 +25,21 @@ export class AddressPage {
     await expect(this.addressPageHeading).toBeVisible();
   }
 
-  async fillAddress(fullAddress) {
+  async fillAddress(fullAddress, { waitForSuggestion = true } = {}) {
     await this.searchAddress.fill(fullAddress);
+    if (!waitForSuggestion) return;
+    await this.page.getByText(fullAddress, { exact: true }).waitFor({ state: 'visible', timeout: 15000 });
   }
 
   async selectAddress(fullAddress) {
     await this.page.getByText(fullAddress, { exact: true }).click();
+  }
+
+  async fillAndSelectAddress(fullAddress, address) {
+    await this.searchAddress.fill(fullAddress);
+    await this.page.getByText(fullAddress, { exact: true }).click();
+    await expect(this.page.locator('#address-line-1')).not.toHaveValue('', { timeout: 10000 });
+    await this.assertTheSelectedAddressIsVisible(address);
   }
 
   async assertTheSelectedAddressIsVisible(address) {

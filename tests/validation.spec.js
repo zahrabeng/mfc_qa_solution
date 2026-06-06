@@ -1,11 +1,12 @@
 import { test, expect } from '@playwright/test';
-import { validUserData, invalidUserData } from '../testData/testData';
+import { validUserData, invalidUserData, validIncomeData, invalidIncomeData, unselectedAddressSearch } from '../testData/testData';
 import { timeAtAddressOptions, propertyStatusOptions } from '../testData/testData';
 import {
   navigateToHomePage,
   navigateToMinimumChecksPage,
   navigateToPersonalDetailsPage,
   navigateToAddressPage,
+  navigateToIncomeAndWorkPage,
 } from '../testUtils/navigation';
 
 test.describe('Home page', () => {
@@ -13,6 +14,13 @@ test.describe('Home page', () => {
     const homePage = await navigateToHomePage(page);
     await homePage.selectSpecificDayFrequency();
     await homePage.assertTheRepaymentFrequencyErrorIsVisible();
+  });
+
+  test('Should display an error when four weekly frequency is selected but no date is chosen', async ({ page }) => {
+    const homePage = await navigateToHomePage(page);
+    await homePage.selectFourWeeklyFrequencyWithoutDate();
+    await homePage.assertTheRepaymentFrequencyErrorIsVisible();
+    await homePage.assertCheckLoanEligibilityButtonIsDisabled();
   });
 });
 
@@ -202,8 +210,7 @@ test.describe('Address page', () => {
 
   test('Should display an error when time at address is not provided', async ({ page }) => {
     const addressPage = await navigateToAddressPage(page);
-    await addressPage.fillAddress(validUserData.address.fullAddress);
-    await addressPage.selectAddress(validUserData.address.fullAddress);
+    await addressPage.fillAndSelectAddress(validUserData.address.fullAddress, validUserData.address);
     await addressPage.selectPropertyStatus(propertyStatusOptions[0]);
     await addressPage.continueToNextPage();
     await addressPage.assertTheFieldRequiredErrorMessageIsVisible();
@@ -212,11 +219,153 @@ test.describe('Address page', () => {
 
   test('Should display an error when property status is not provided', async ({ page }) => {
     const addressPage = await navigateToAddressPage(page);
-    await addressPage.fillAddress(validUserData.address.fullAddress);
-    await addressPage.selectAddress(validUserData.address.fullAddress);
+    await addressPage.fillAndSelectAddress(validUserData.address.fullAddress, validUserData.address);
     await addressPage.selectTimeAtAddress(timeAtAddressOptions[0]);
     await addressPage.continueToNextPage();
     await addressPage.assertTheFieldRequiredErrorMessageIsVisible();
     await addressPage.assertAddressPageIsDisplayed();
+  });
+
+  test('Should display an error when a search term is entered but no address is selected', async ({ page }) => {
+    const addressPage = await navigateToAddressPage(page);
+    await addressPage.fillAddress(unselectedAddressSearch, { waitForSuggestion: false });
+    await addressPage.selectTimeAtAddress(timeAtAddressOptions[0]);
+    await addressPage.selectPropertyStatus(propertyStatusOptions[0]);
+    await addressPage.continueToNextPage();
+    await addressPage.assertInvalidAddressMessage();
+    await addressPage.assertAddressPageIsDisplayed();
+  });
+});
+
+test.describe('Income and work page', () => {
+  test('Should display field required messages when no income and work details are provided', async ({ page }) => {
+    const incomeAndWorkPage = await navigateToIncomeAndWorkPage(page);
+    await incomeAndWorkPage.continueToNextPage();
+    await incomeAndWorkPage.assertTheFieldRequiredErrorMessagesAreVisible(6);
+    await incomeAndWorkPage.assertIncomeAndWorkPageIsDisplayed();
+  });
+
+  test('Should display an error when income source is not provided', async ({ page }) => {
+    const incomeAndWorkPage = await navigateToIncomeAndWorkPage(page);
+    await incomeAndWorkPage.fillNetMonthlyPay(validIncomeData.netMonthlyPay);
+    await incomeAndWorkPage.fillCompanyName(validIncomeData.companyName);
+    await incomeAndWorkPage.selectEmployerIndustry(validIncomeData.employerIndustry);
+    await incomeAndWorkPage.selectPosition(validIncomeData.position);
+    await incomeAndWorkPage.fillTimeAtEmployment(validIncomeData.timeAtEmployment);
+    await incomeAndWorkPage.continueToNextPage();
+    await incomeAndWorkPage.assertTheFieldRequiredErrorMessageIsVisible();
+    await incomeAndWorkPage.assertIncomeAndWorkPageIsDisplayed();
+  });
+
+  test('Should display an error when net monthly pay is not provided', async ({ page }) => {
+    const incomeAndWorkPage = await navigateToIncomeAndWorkPage(page);
+    await incomeAndWorkPage.selectIncomeSource(validIncomeData.incomeSource);
+    await incomeAndWorkPage.fillCompanyName(validIncomeData.companyName);
+    await incomeAndWorkPage.selectEmployerIndustry(validIncomeData.employerIndustry);
+    await incomeAndWorkPage.selectPosition(validIncomeData.position);
+    await incomeAndWorkPage.fillTimeAtEmployment(validIncomeData.timeAtEmployment);
+    await incomeAndWorkPage.continueToNextPage();
+    await incomeAndWorkPage.assertTheFieldRequiredErrorMessageIsVisible();
+    await incomeAndWorkPage.assertIncomeAndWorkPageIsDisplayed();
+  });
+
+  test('Should display an error when net monthly pay is invalid', async ({ page }) => {
+    const incomeAndWorkPage = await navigateToIncomeAndWorkPage(page);
+    await incomeAndWorkPage.selectIncomeSource(validIncomeData.incomeSource);
+    await incomeAndWorkPage.fillNetMonthlyPay(invalidIncomeData.netMonthlyPay);
+    await incomeAndWorkPage.fillCompanyName(validIncomeData.companyName);
+    await incomeAndWorkPage.selectEmployerIndustry(validIncomeData.employerIndustry);
+    await incomeAndWorkPage.selectPosition(validIncomeData.position);
+    await incomeAndWorkPage.fillTimeAtEmployment(validIncomeData.timeAtEmployment);
+    await incomeAndWorkPage.continueToNextPage();
+    await incomeAndWorkPage.assertInvalidNumberMessage();
+    await incomeAndWorkPage.assertIncomeAndWorkPageIsDisplayed();
+  });
+
+  test('Should display an error when net monthly pay is negative', async ({ page }) => {
+    const incomeAndWorkPage = await navigateToIncomeAndWorkPage(page);
+    await incomeAndWorkPage.selectIncomeSource(validIncomeData.incomeSource);
+    await incomeAndWorkPage.fillNetMonthlyPay(invalidIncomeData.negativeNetMonthlyPay);
+    await incomeAndWorkPage.fillCompanyName(validIncomeData.companyName);
+    await incomeAndWorkPage.selectEmployerIndustry(validIncomeData.employerIndustry);
+    await incomeAndWorkPage.selectPosition(validIncomeData.position);
+    await incomeAndWorkPage.fillTimeAtEmployment(validIncomeData.timeAtEmployment);
+    await incomeAndWorkPage.continueToNextPage();
+    await incomeAndWorkPage.assertNegativeNumberMessage();
+    await incomeAndWorkPage.assertIncomeAndWorkPageIsDisplayed();
+  });
+
+  test('Should display an error when company name is not provided', async ({ page }) => {
+    const incomeAndWorkPage = await navigateToIncomeAndWorkPage(page);
+    await incomeAndWorkPage.selectIncomeSource(validIncomeData.incomeSource);
+    await incomeAndWorkPage.fillNetMonthlyPay(validIncomeData.netMonthlyPay);
+    await incomeAndWorkPage.selectEmployerIndustry(validIncomeData.employerIndustry);
+    await incomeAndWorkPage.selectPosition(validIncomeData.position);
+    await incomeAndWorkPage.fillTimeAtEmployment(validIncomeData.timeAtEmployment);
+    await incomeAndWorkPage.continueToNextPage();
+    await incomeAndWorkPage.assertTheFieldRequiredErrorMessageIsVisible();
+    await incomeAndWorkPage.assertIncomeAndWorkPageIsDisplayed();
+  });
+
+  test('Should display an error when employer industry is not provided', async ({ page }) => {
+    const incomeAndWorkPage = await navigateToIncomeAndWorkPage(page);
+    await incomeAndWorkPage.selectIncomeSource(validIncomeData.incomeSource);
+    await incomeAndWorkPage.fillNetMonthlyPay(validIncomeData.netMonthlyPay);
+    await incomeAndWorkPage.fillCompanyName(validIncomeData.companyName);
+    await incomeAndWorkPage.selectPosition(validIncomeData.position);
+    await incomeAndWorkPage.fillTimeAtEmployment(validIncomeData.timeAtEmployment);
+    await incomeAndWorkPage.continueToNextPage();
+    await incomeAndWorkPage.assertTheFieldRequiredErrorMessageIsVisible();
+    await incomeAndWorkPage.assertIncomeAndWorkPageIsDisplayed();
+  });
+
+  test('Should display an error when position is not provided', async ({ page }) => {
+    const incomeAndWorkPage = await navigateToIncomeAndWorkPage(page);
+    await incomeAndWorkPage.selectIncomeSource(validIncomeData.incomeSource);
+    await incomeAndWorkPage.fillNetMonthlyPay(validIncomeData.netMonthlyPay);
+    await incomeAndWorkPage.fillCompanyName(validIncomeData.companyName);
+    await incomeAndWorkPage.selectEmployerIndustry(validIncomeData.employerIndustry);
+    await incomeAndWorkPage.fillTimeAtEmployment(validIncomeData.timeAtEmployment);
+    await incomeAndWorkPage.continueToNextPage();
+    await incomeAndWorkPage.assertTheFieldRequiredErrorMessageIsVisible();
+    await incomeAndWorkPage.assertIncomeAndWorkPageIsDisplayed();
+  });
+
+  test('Should display an error when time at employment is not provided', async ({ page }) => {
+    const incomeAndWorkPage = await navigateToIncomeAndWorkPage(page);
+    await incomeAndWorkPage.selectIncomeSource(validIncomeData.incomeSource);
+    await incomeAndWorkPage.fillNetMonthlyPay(validIncomeData.netMonthlyPay);
+    await incomeAndWorkPage.fillCompanyName(validIncomeData.companyName);
+    await incomeAndWorkPage.selectEmployerIndustry(validIncomeData.employerIndustry);
+    await incomeAndWorkPage.selectPosition(validIncomeData.position);
+    await incomeAndWorkPage.continueToNextPage();
+    await incomeAndWorkPage.assertTheFieldRequiredErrorMessageIsVisible();
+    await incomeAndWorkPage.assertIncomeAndWorkPageIsDisplayed();
+  });
+
+  test('Should display an error when time at employment is invalid', async ({ page }) => {
+    const incomeAndWorkPage = await navigateToIncomeAndWorkPage(page);
+    await incomeAndWorkPage.selectIncomeSource(validIncomeData.incomeSource);
+    await incomeAndWorkPage.fillNetMonthlyPay(validIncomeData.netMonthlyPay);
+    await incomeAndWorkPage.fillCompanyName(validIncomeData.companyName);
+    await incomeAndWorkPage.selectEmployerIndustry(validIncomeData.employerIndustry);
+    await incomeAndWorkPage.selectPosition(validIncomeData.position);
+    await incomeAndWorkPage.fillTimeAtEmployment(invalidIncomeData.timeAtEmployment);
+    await incomeAndWorkPage.continueToNextPage();
+    await incomeAndWorkPage.assertInvalidNumberMessage();
+    await incomeAndWorkPage.assertIncomeAndWorkPageIsDisplayed();
+  });
+
+  test('Should display an error when time at employment is negative', async ({ page }) => {
+    const incomeAndWorkPage = await navigateToIncomeAndWorkPage(page);
+    await incomeAndWorkPage.selectIncomeSource(validIncomeData.incomeSource);
+    await incomeAndWorkPage.fillNetMonthlyPay(validIncomeData.netMonthlyPay);
+    await incomeAndWorkPage.fillCompanyName(validIncomeData.companyName);
+    await incomeAndWorkPage.selectEmployerIndustry(validIncomeData.employerIndustry);
+    await incomeAndWorkPage.selectPosition(validIncomeData.position);
+    await incomeAndWorkPage.fillTimeAtEmployment(invalidIncomeData.negativeTimeAtEmployment);
+    await incomeAndWorkPage.continueToNextPage();
+    await incomeAndWorkPage.assertNegativeNumberMessage();
+    await incomeAndWorkPage.assertIncomeAndWorkPageIsDisplayed();
   });
 });

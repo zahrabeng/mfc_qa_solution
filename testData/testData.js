@@ -53,3 +53,21 @@ export const timeAtAddressOptions = [
 ];
 
 export const propertyStatusOptions = ['Rent', 'Own', 'Living with parents or partner'];
+
+export const validIncomeData = {
+  incomeSource: 'Full Time Employment',
+  netMonthlyPay: '2000',
+  companyName: 'Test Company Ltd',
+  employerIndustry: 'IT',
+  position: 'Engineering',
+  timeAtEmployment: '12',
+};
+
+export const invalidIncomeData = {
+  netMonthlyPay: 'abc',
+  timeAtEmployment: 'xyz',
+  negativeNetMonthlyPay: '-100',
+  negativeTimeAtEmployment: '-1',
+};
+
+export const unselectedAddressSearch = 'invalid address xyz';
